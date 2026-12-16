@@ -737,7 +737,7 @@
   <script>
     (function () {
       var CONFIG = {
-        anchor: '2026-12-01',
+        anchor: '2026-12-15',
         pairs: ['Саша и Катя', 'Вика и Настя', 'Алиса и Саша'],
         duties: [
           { id: 'water', label: 'Принести воду' },
@@ -795,7 +795,7 @@
         var weeks = Math.round((tuesday.getTime() - anchor.getTime()) / (7 * DAY_MS));
         var count = CONFIG.duties.length;
         return CONFIG.pairs.map(function (pair, index) {
-          var dutyIndex = ((index - weeks) % count + count) % count;
+          var dutyIndex = ((index + weeks) % count + count) % count;
           return { pair: pair, duty: CONFIG.duties[dutyIndex] };
         });
       }

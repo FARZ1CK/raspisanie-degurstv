@@ -38,6 +38,9 @@
       --blob-gold: rgba(245, 222, 166, 0.5);
       --surface: rgba(255, 252, 248, 0.86);
       --surface-soft: rgba(255, 255, 255, 0.56);
+      --modal-bg: #FFFDF9;
+      --error-bg: rgba(190, 60, 80, 0.10);
+      --error-ink: #A3364A;
       --border: rgba(58, 43, 68, 0.10);
       --border-strong: rgba(58, 43, 68, 0.17);
       --ink: #2D2533;
@@ -76,6 +79,9 @@
       --blob-gold: rgba(151, 122, 55, 0.2);
       --surface: rgba(32, 27, 41, 0.86);
       --surface-soft: rgba(255, 255, 255, 0.045);
+      --modal-bg: #201B29;
+      --error-bg: rgba(210, 80, 110, 0.16);
+      --error-ink: #F4A6B5;
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --ink: #F4EEF6;
@@ -148,6 +154,10 @@
       outline-offset: 3px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .page {
       width: min(100%, 1080px);
       margin: 0 auto;
@@ -187,6 +197,44 @@
       font-size: 1.22rem;
       font-weight: 600;
       letter-spacing: -0.015em;
+    }
+
+    .topbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .edit-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    .edit-button:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .edit-button svg {
+      width: 16px;
+      height: 16px;
     }
 
     .theme-toggle {
@@ -372,7 +420,8 @@
     }
 
     .duty--water,
-    .mini--water {
+    .mini--water,
+    .edit-row--water {
       --d-bg: var(--water-bg);
       --d-border: var(--water-border);
       --d-icon: var(--water-icon);
@@ -380,7 +429,8 @@
     }
 
     .duty--wash,
-    .mini--wash {
+    .mini--wash,
+    .edit-row--wash {
       --d-bg: var(--wash-bg);
       --d-border: var(--wash-border);
       --d-icon: var(--wash-icon);
@@ -388,7 +438,8 @@
     }
 
     .duty--sweep,
-    .mini--sweep {
+    .mini--sweep,
+    .edit-row--sweep {
       --d-bg: var(--sweep-bg);
       --d-border: var(--sweep-border);
       --d-icon: var(--sweep-icon);
@@ -556,6 +607,349 @@
       text-align: right;
     }
 
+    .modal {
+      width: min(calc(100vw - 32px), 460px);
+      max-width: 460px;
+      max-height: calc(100vh - 32px);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 26px;
+      background: transparent;
+      color: var(--ink);
+      overflow: visible;
+    }
+
+    .modal::backdrop {
+      background: rgba(21, 14, 27, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .modal__inner {
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: var(--modal-bg);
+      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .modal__eyebrow {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .modal__head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .modal__close {
+      display: grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .modal__close:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .modal__close svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .modal__form {
+      margin: 0;
+    }
+
+    .modal__text {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .field__label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .field__input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.95rem;
+    }
+
+    .field__input:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .edit-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--d-border);
+      border-radius: 16px;
+      background: var(--d-bg);
+    }
+
+    .edit-row__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--d-ink);
+      font-size: 0.89rem;
+      font-weight: 700;
+    }
+
+    .edit-row__icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--d-icon);
+      color: var(--d-ink);
+    }
+
+    .edit-row__icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .edit-row select {
+      flex: 0 1 185px;
+      width: 185px;
+      min-width: 0;
+      min-height: 38px;
+      padding: 8px 10px;
+      background: var(--modal-bg);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .form-error {
+      margin: 0 0 4px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--error-bg);
+      color: var(--error-ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .sync-box {
+      margin: 4px 0 14px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-soft);
+    }
+
+    .sync-box summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .sync-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sync-box summary::after {
+      content: "+";
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .sync-box[open] summary::after {
+      content: "−";
+    }
+
+    .sync-box__text {
+      margin: 10px 0 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+
+    .sync-box__text code {
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .sync-box__field {
+      margin-bottom: 8px;
+    }
+
+    .form-hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .modal__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .button:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    .button--primary {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .button--primary:hover {
+      opacity: 0.92;
+    }
+
+    .button--ghost {
+      border-color: var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .button--text {
+      min-height: 36px;
+      padding: 0 8px;
+      margin-left: auto;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 3px;
+    }
+
+    .button--text:hover {
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 10;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--modal-bg);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     .footer {
       display: flex;
       justify-content: center;
@@ -613,6 +1007,15 @@
         padding: 18px 16px 38px;
       }
 
+      .topbar {
+        gap: 10px;
+      }
+
+      .edit-button {
+        padding: 0 12px;
+        font-size: 0.8rem;
+      }
+
       .hero {
         padding: 22px 18px;
       }
@@ -647,6 +1050,35 @@
         flex-wrap: wrap;
         font-size: 0.88rem;
       }
+
+      .modal__inner {
+        padding: 20px 18px;
+        border-radius: 22px;
+      }
+
+      .modal__head h2 {
+        font-size: 1.45rem;
+      }
+
+      .edit-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .edit-row select {
+        flex-basis: auto;
+        width: 100%;
+      }
+
+      .modal__actions .button {
+        flex: 1 1 auto;
+      }
+
+      .modal__actions .button--text {
+        flex-basis: 100%;
+        margin-left: 0;
+      }
     }
 
     @media (max-width: 360px) {
@@ -677,15 +1109,24 @@
         <span class="brand__mark" aria-hidden="true">вт</span>
         <span class="brand__name">Дежурство</span>
       </div>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.5 8.5 0 1 0 10.6 10.6Z"/>
-        </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/>
-        </svg>
-      </button>
+      <div class="topbar__actions">
+        <button class="edit-button" id="edit-open" type="button" aria-label="Редактировать расписание" title="Редактировать расписание">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/>
+            <path d="m13.5 6.5 3 3"/>
+          </svg>
+          <span>Изменить</span>
+        </button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.5 8.5 0 1 0 10.6 10.6Z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main>
@@ -695,9 +1136,9 @@
 
       <section class="hero" aria-labelledby="nearest-title">
         <div class="hero__date">
-          <p class="eyebrow" id="when-label">Ближайший вторник</p>
+          <p class="eyebrow" id="when-label">Сегодня дежурство</p>
           <h1 class="date-title" id="nearest-title">
-            <span class="date-day" id="date-day">22</span>
+            <span class="date-day" id="date-day">29</span>
             <span class="date-month" id="date-month">декабря</span>
           </h1>
           <p class="hero__meta">
@@ -705,7 +1146,7 @@
             <span class="sep" aria-hidden="true">·</span>
             <span id="date-year">2026</span>
             <span class="sep" aria-hidden="true">·</span>
-            <span class="count-pill" id="countdown">через 6 дней</span>
+            <span class="count-pill" id="countdown">сегодня</span>
           </p>
           <p class="hero__note">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -734,10 +1175,94 @@
     </footer>
   </div>
 
+  <dialog class="modal" id="edit-dialog" aria-labelledby="edit-title">
+    <div class="modal__inner">
+      <div class="modal__head">
+        <div>
+          <p class="modal__eyebrow">Редактирование</p>
+          <h2 id="edit-title">Кто дежурит?</h2>
+        </div>
+        <button class="modal__close" id="edit-close" type="button" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal__form" id="password-form" novalidate>
+        <p class="modal__text">Введи пароль, чтобы изменить дежурства на выбранный вторник. Следующие недели пересчитаются по кругу.</p>
+        <label class="field" for="edit-password">
+          <span class="field__label">Пароль</span>
+          <input class="field__input" id="edit-password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="password-error" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button class="button button--primary" type="submit">Продолжить</button>
+          <button class="button button--ghost" id="password-cancel" type="button">Отмена</button>
+        </div>
+      </form>
+
+      <form class="modal__form" id="edit-form" novalidate hidden>
+        <p class="modal__text">Выбери вторник и поменяй, кто за что отвечает. Дальше расписание продолжит чередоваться само.</p>
+        <label class="field" for="edit-date">
+          <span class="field__label">Вторник</span>
+          <select class="field__input" id="edit-date"></select>
+        </label>
+        <div class="edit-rows">
+          <label class="edit-row edit-row--water" for="edit-water">
+            <span class="edit-row__label">
+              <span class="edit-row__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c3.1 3.9 5.4 6.7 5.4 9.8a5.4 5.4 0 0 1-10.8 0c0-3.1 2.3-5.9 5.4-9.8Z"/><path d="M9.2 14.1c.4 1.1 1.3 1.8 2.5 1.9"/></svg>
+              </span>
+              Принести воду
+            </span>
+            <select class="field__input" id="edit-water"></select>
+          </label>
+          <label class="edit-row edit-row--wash" for="edit-wash">
+            <span class="edit-row__label">
+              <span class="edit-row__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="13.5" r="4.6"/><circle cx="16.6" cy="7.6" r="2.4"/><circle cx="16.4" cy="16.8" r="1.7"/><path d="M7.8 12.2c.3.9 1 1.5 1.9 1.7"/></svg>
+              </span>
+              Вымыть пол
+            </span>
+            <select class="field__input" id="edit-wash"></select>
+          </label>
+          <label class="edit-row edit-row--sweep" for="edit-sweep">
+            <span class="edit-row__label">
+              <span class="edit-row__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5 13.2 10.8"/><path d="M13.2 8.9 15.7 11.4 11.3 20.1 4.3 17.7 8.5 9.8Z"/><path d="M9.8 13.2 7.4 18.7"/></svg>
+              </span>
+              Подмести пол
+            </span>
+            <select class="field__input" id="edit-sweep"></select>
+          </label>
+        </div>
+        <details class="sync-box" id="sync-box" hidden>
+          <summary>Сохранение для всех устройств</summary>
+          <p class="sync-box__text">Чтобы правки увидели все посетители, сайт запишет их в файл <code>schedule.json</code> в твоём GitHub-репозитории. Нужен токен с доступом к этому репозиторию — он останется только в этом браузере.</p>
+          <label class="field sync-box__field" for="edit-token">
+            <span class="field__label">Токен GitHub</span>
+            <input class="field__input" id="edit-token" name="token" type="password" autocomplete="off" spellcheck="false">
+          </label>
+          <p class="form-hint" id="sync-hint"></p>
+        </details>
+        <p class="form-error" id="edit-error" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button class="button button--primary" id="edit-save" type="submit">Сохранить</button>
+          <button class="button button--ghost" id="edit-cancel" type="button">Отмена</button>
+          <button class="button button--text" id="edit-reset" type="button" hidden>Сбросить правки</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
       var CONFIG = {
-        anchor: '2026-12-15',
+        anchor: '2026-12-29',
+        anchorDuties: ['wash', 'sweep', 'water'],
         pairs: ['Саша и Катя', 'Вика и Настя', 'Алиса и Саша'],
         duties: [
           { id: 'water', label: 'Принести воду' },
@@ -746,6 +1271,10 @@
         ],
         upcomingWeeks: 4
       };
+
+      var PASSWORD_HASH = 'c1cf735a';
+      var EDITS_KEY = 'duty-edits-v1';
+      var GH_TOKEN_KEY = 'duty-gh-token';
 
       var ICONS = {
         water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c3.1 3.9 5.4 6.7 5.4 9.8a5.4 5.4 0 0 1-10.8 0c0-3.1 2.3-5.9 5.4-9.8Z"/><path d="M9.2 14.1c.4 1.1 1.3 1.8 2.5 1.9"/></svg>',
@@ -790,12 +1319,276 @@
         return { date: addDays(today, wait), wait: wait };
       }
 
+      function dutyIndexById(id) {
+        for (var i = 0; i < CONFIG.duties.length; i++) {
+          if (CONFIG.duties[i].id === id) return i;
+        }
+        return -1;
+      }
+
+      function isValidDutyList(list) {
+        if (!Array.isArray(list) || list.length !== CONFIG.pairs.length) return false;
+        var seen = {};
+        for (var i = 0; i < list.length; i++) {
+          var index = dutyIndexById(list[i]);
+          if (index < 0 || seen[index]) return false;
+          seen[index] = true;
+        }
+        return true;
+      }
+
+      function sanitizeEdits(list) {
+        if (!Array.isArray(list)) return [];
+        return list.filter(function (item) {
+          return item && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && isValidDutyList(item.duties);
+        }).map(function (item) {
+          return { date: item.date, duties: item.duties.slice() };
+        });
+      }
+
+      function readEdits() {
+        try {
+          var raw = localStorage.getItem(EDITS_KEY);
+          if (!raw) return [];
+          return sanitizeEdits(JSON.parse(raw));
+        } catch (error) {
+          return [];
+        }
+      }
+
+      var userEdits = readEdits();
+
+      function cacheEdits(next) {
+        try {
+          localStorage.setItem(EDITS_KEY, JSON.stringify(next));
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function saveEdits(next) {
+        userEdits = next;
+        return cacheEdits(next);
+      }
+
+      function getStoredToken() {
+        try {
+          return localStorage.getItem(GH_TOKEN_KEY) || '';
+        } catch (error) {
+          return '';
+        }
+      }
+
+      function storeToken(token) {
+        try {
+          if (token) localStorage.setItem(GH_TOKEN_KEY, token);
+          else localStorage.removeItem(GH_TOKEN_KEY);
+        } catch (error) {}
+      }
+
+      function detectPagesTarget() {
+        var host = window.location.hostname;
+        if (!/\.github\.io$/i.test(host)) return null;
+        var owner = host.slice(0, -'.github.io'.length);
+        var parts = window.location.pathname.split('/').filter(Boolean);
+        var repo = parts.length ? decodeURIComponent(parts[0]) : owner + '.github.io';
+        return { owner: owner, repo: repo };
+      }
+
+      function sortEdits(list) {
+        return list.slice().sort(function (a, b) {
+          return parseDateUTC(a.date) - parseDateUTC(b.date);
+        });
+      }
+
+      function loadSharedSchedule() {
+        if (!detectPagesTarget()) return;
+        fetch('./schedule.json?ts=' + Date.now(), { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('no shared schedule');
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.edits)) return;
+            var shared = sanitizeEdits(data.edits);
+            userEdits = shared;
+            cacheEdits(shared);
+            renderSchedule();
+          })
+          .catch(function () {});
+      }
+
+      function githubHeaders(token, hasBody) {
+        var headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + token,
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+        if (hasBody) headers['Content-Type'] = 'application/json';
+        return headers;
+      }
+
+      function githubRequest(url, token, options) {
+        var opts = options || {};
+        opts.headers = githubHeaders(token, !!opts.body);
+        return fetch(url, opts).then(function (response) {
+          return response.text().then(function (text) {
+            var data = null;
+            try {
+              data = text ? JSON.parse(text) : null;
+            } catch (error) {}
+            if (!response.ok) {
+              var error = new Error((data && data.message) || ('GitHub ответил ошибкой ' + response.status));
+              error.status = response.status;
+              throw error;
+            }
+            return data;
+          });
+        });
+      }
+
+      function repoApiBase(target) {
+        return 'https://api.github.com/repos/' + encodeURIComponent(target.owner) + '/' + encodeURIComponent(target.repo);
+      }
+
+      function resolveSyncMeta(token, target) {
+        return githubRequest(repoApiBase(target) + '/pages', token).then(function (pages) {
+          var source = pages && pages.source ? pages.source : null;
+          if (source && source.branch) {
+            var sourcePath = source.path || '/';
+            var filePath = sourcePath === '/' ? 'schedule.json' : sourcePath.replace(/^\/+|\/+$/g, '') + '/schedule.json';
+            return { branch: source.branch, path: filePath };
+          }
+          return { branch: 'main', path: 'schedule.json' };
+        }).catch(function () {
+          return githubRequest(repoApiBase(target), token).then(function (repo) {
+            return { branch: (repo && repo.default_branch) || 'main', path: 'schedule.json' };
+          }).catch(function () {
+            return { branch: 'main', path: 'schedule.json' };
+          });
+        });
+      }
+
+      function contentsUrl(target, meta) {
+        var encodedPath = meta.path.split('/').map(encodeURIComponent).join('/');
+        return repoApiBase(target) + '/contents/' + encodedPath;
+      }
+
+      function decodeBase64Utf8(value) {
+        var binary = atob(String(value).replace(/\s/g, ''));
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+
+      function encodeBase64Utf8(value) {
+        var bytes = new TextEncoder().encode(value);
+        var binary = '';
+        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function fetchRemoteSchedule(token, target, meta) {
+        var url = contentsUrl(target, meta) + '?ref=' + encodeURIComponent(meta.branch);
+        return githubRequest(url, token).then(function (file) {
+          var parsed = null;
+          if (file && typeof file.content === 'string' && file.content) {
+            try {
+              parsed = JSON.parse(decodeBase64Utf8(file.content));
+            } catch (error) {}
+          }
+          return {
+            sha: file && file.sha ? file.sha : null,
+            edits: sanitizeEdits(parsed && parsed.edits)
+          };
+        }).catch(function (error) {
+          if (error && error.status === 404) return { sha: null, edits: [] };
+          throw error;
+        });
+      }
+
+      function putRemoteSchedule(token, target, meta, sha, edits) {
+        var payload = {
+          message: 'Обновить расписание дежурств',
+          content: encodeBase64Utf8(JSON.stringify({ edits: edits }, null, 2) + '\n'),
+          branch: meta.branch
+        };
+        if (sha) payload.sha = sha;
+        return githubRequest(contentsUrl(target, meta), token, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+      }
+
+      function syncSaveEdit(token, target, dateISO, duties) {
+        return resolveSyncMeta(token, target).then(function (meta) {
+          return fetchRemoteSchedule(token, target, meta).then(function (remote) {
+            var next = remote.edits.filter(function (edit) {
+              return edit.date !== dateISO;
+            });
+            next.push({ date: dateISO, duties: duties });
+            next = sortEdits(next);
+            return putRemoteSchedule(token, target, meta, remote.sha, next).then(function () {
+              return next;
+            });
+          });
+        });
+      }
+
+      function syncResetEdits(token, target) {
+        return resolveSyncMeta(token, target).then(function (meta) {
+          return fetchRemoteSchedule(token, target, meta).then(function (remote) {
+            if (!remote.sha) return [];
+            return putRemoteSchedule(token, target, meta, remote.sha, []).then(function () {
+              return [];
+            });
+          });
+        });
+      }
+
+      function syncErrorMessage(error) {
+        if (error && (error.status === 401 || error.status === 403)) {
+          return 'GitHub не принял токен или у токена нет прав на запись. Проверь, что у него есть доступ Contents: Read and write к этому репозиторию.';
+        }
+        if (error && error.status === 404) {
+          return 'Не получилось найти репозиторий или файл на GitHub. Проверь, что сайт открыт на GitHub Pages.';
+        }
+        return 'Не удалось сохранить на GitHub: ' + (error && error.message ? error.message : 'попробуй ещё раз.');
+      }
+
+      function anchorsList() {
+        var anchors = [{ date: CONFIG.anchor, duties: CONFIG.anchorDuties.slice() }];
+        userEdits.forEach(function (edit) {
+          anchors.push({ date: edit.date, duties: edit.duties.slice() });
+        });
+        anchors.sort(function (a, b) {
+          return parseDateUTC(a.date) - parseDateUTC(b.date);
+        });
+        var result = [];
+        anchors.forEach(function (anchor) {
+          if (result.length && result[result.length - 1].date === anchor.date) {
+            result[result.length - 1] = anchor;
+          } else {
+            result.push(anchor);
+          }
+        });
+        return result;
+      }
+
       function assignmentsFor(tuesday) {
-        var anchor = parseDateUTC(CONFIG.anchor);
-        var weeks = Math.round((tuesday.getTime() - anchor.getTime()) / (7 * DAY_MS));
+        var anchors = anchorsList();
+        var active = anchors[0];
+        for (var i = 0; i < anchors.length; i++) {
+          if (parseDateUTC(anchors[i].date) <= tuesday) active = anchors[i];
+          else break;
+        }
+        var anchorDate = parseDateUTC(active.date);
+        var weeks = Math.round((tuesday.getTime() - anchorDate.getTime()) / (7 * DAY_MS));
         var count = CONFIG.duties.length;
         return CONFIG.pairs.map(function (pair, index) {
-          var dutyIndex = ((index + weeks) % count + count) % count;
+          var baseIndex = dutyIndexById(active.duties[index]);
+          var dutyIndex = ((baseIndex + weeks) % count + count) % count;
           return { pair: pair, duty: CONFIG.duties[dutyIndex] };
         });
       }
@@ -843,24 +1636,303 @@
         '</article>';
       }
 
-      var today = localTodayUTC();
-      var next = nearestTuesday(today);
-      var nearest = next.date;
-      var isToday = next.wait === 0;
-      var nearestYear = nearest.getUTCFullYear();
+      var currentNearest = null;
+      var currentDates = [];
+      var toastTimer = null;
 
-      document.getElementById('when-label').textContent = isToday ? 'Сегодня дежурство' : 'Ближайший вторник';
-      document.getElementById('date-day').textContent = String(nearest.getUTCDate());
-      document.getElementById('date-month').textContent = monthName(nearest);
-      document.getElementById('date-year').textContent = String(nearestYear);
-      document.getElementById('countdown').textContent = isToday ? 'сегодня' : daysLabel(next.wait);
-      document.getElementById('nearest-duties').innerHTML = assignmentsFor(nearest).map(heroDutyHTML).join('');
-
-      var upcomingHTML = '';
-      for (var i = 1; i <= CONFIG.upcomingWeeks; i++) {
-        upcomingHTML += weekCardHTML(addDays(nearest, i * 7), nearestYear);
+      function isoDateUTC(date) {
+        var month = String(date.getUTCMonth() + 1);
+        var day = String(date.getUTCDate());
+        if (month.length < 2) month = '0' + month;
+        if (day.length < 2) day = '0' + day;
+        return date.getUTCFullYear() + '-' + month + '-' + day;
       }
-      document.getElementById('upcoming-list').innerHTML = upcomingHTML;
+
+      function editDateLabel(date) {
+        return DAY_MONTH_FMT.format(date) + ' ' + date.getUTCFullYear();
+      }
+
+      function hashPassword(value) {
+        var hash = 2166136261;
+        for (var i = 0; i < value.length; i++) {
+          hash ^= value.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0).toString(16);
+      }
+
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function renderSchedule() {
+        var today = localTodayUTC();
+        var next = nearestTuesday(today);
+        var nearest = next.date;
+        var isToday = next.wait === 0;
+        var nearestYear = nearest.getUTCFullYear();
+
+        document.getElementById('when-label').textContent = isToday ? 'Сегодня дежурство' : 'Ближайший вторник';
+        document.getElementById('date-day').textContent = String(nearest.getUTCDate());
+        document.getElementById('date-month').textContent = monthName(nearest);
+        document.getElementById('date-year').textContent = String(nearestYear);
+        document.getElementById('countdown').textContent = isToday ? 'сегодня' : daysLabel(next.wait);
+        document.getElementById('nearest-duties').innerHTML = assignmentsFor(nearest).map(heroDutyHTML).join('');
+
+        var upcomingHTML = '';
+        for (var i = 1; i <= CONFIG.upcomingWeeks; i++) {
+          upcomingHTML += weekCardHTML(addDays(nearest, i * 7), nearestYear);
+        }
+        document.getElementById('upcoming-list').innerHTML = upcomingHTML;
+
+        currentNearest = nearest;
+        currentDates = [];
+        for (var j = 0; j <= CONFIG.upcomingWeeks; j++) {
+          currentDates.push(addDays(nearest, j * 7));
+        }
+        updateResetVisibility();
+      }
+
+      var dialog = document.getElementById('edit-dialog');
+      var editOpen = document.getElementById('edit-open');
+      var editClose = document.getElementById('edit-close');
+      var passwordForm = document.getElementById('password-form');
+      var passwordInput = document.getElementById('edit-password');
+      var passwordError = document.getElementById('password-error');
+      var passwordCancel = document.getElementById('password-cancel');
+      var editForm = document.getElementById('edit-form');
+      var editDate = document.getElementById('edit-date');
+      var editError = document.getElementById('edit-error');
+      var editCancel = document.getElementById('edit-cancel');
+      var editReset = document.getElementById('edit-reset');
+      var syncBox = document.getElementById('sync-box');
+      var tokenInput = document.getElementById('edit-token');
+      var syncHint = document.getElementById('sync-hint');
+      var editSave = document.getElementById('edit-save');
+
+      function updateResetVisibility() {
+        editReset.hidden = userEdits.length === 0;
+      }
+
+      function prepareSyncFields() {
+        var target = detectPagesTarget();
+        syncBox.hidden = !target;
+        if (!target) return;
+        var token = getStoredToken();
+        tokenInput.value = token;
+        syncHint.textContent = 'Репозиторий: ' + target.owner + '/' + target.repo + '. Токен хранится только в этом браузере.';
+        syncBox.open = !token;
+      }
+
+      function setSaving(isSaving) {
+        editSave.disabled = isSaving;
+        editReset.disabled = isSaving;
+        editSave.textContent = isSaving ? 'Сохраняю…' : 'Сохранить';
+      }
+
+      function fillEditAssignments(tuesday) {
+        var assignments = assignmentsFor(tuesday);
+        var pairByDuty = {};
+        assignments.forEach(function (assignment) {
+          pairByDuty[assignment.duty.id] = assignment.pair;
+        });
+        CONFIG.duties.forEach(function (duty) {
+          var select = document.getElementById('edit-' + duty.id);
+          select.innerHTML = '';
+          CONFIG.pairs.forEach(function (pair, index) {
+            var option = document.createElement('option');
+            option.value = String(index);
+            option.textContent = pair;
+            select.appendChild(option);
+          });
+          var pairIndex = CONFIG.pairs.indexOf(pairByDuty[duty.id]);
+          if (pairIndex >= 0) select.value = String(pairIndex);
+        });
+        editError.hidden = true;
+      }
+
+      function fillEditDates() {
+        editDate.innerHTML = '';
+        currentDates.forEach(function (date) {
+          var option = document.createElement('option');
+          option.value = isoDateUTC(date);
+          option.textContent = editDateLabel(date);
+          editDate.appendChild(option);
+        });
+        if (currentNearest) editDate.value = isoDateUTC(currentNearest);
+        fillEditAssignments(currentNearest || parseDateUTC(CONFIG.anchor));
+        updateResetVisibility();
+      }
+
+      function openEditDialog() {
+        passwordForm.reset();
+        passwordError.hidden = true;
+        passwordInput.removeAttribute('aria-invalid');
+        passwordForm.hidden = false;
+        editForm.hidden = true;
+        editError.hidden = true;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+        setTimeout(function () {
+          passwordInput.focus();
+        }, 0);
+      }
+
+      function closeEditDialog() {
+        if (dialog.open) {
+          if (typeof dialog.close === 'function') dialog.close();
+          else dialog.removeAttribute('open');
+        }
+        passwordInput.value = '';
+      }
+
+      editOpen.addEventListener('click', openEditDialog);
+      editClose.addEventListener('click', closeEditDialog);
+      passwordCancel.addEventListener('click', closeEditDialog);
+      editCancel.addEventListener('click', closeEditDialog);
+
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeEditDialog();
+      });
+
+      dialog.addEventListener('close', function () {
+        passwordInput.value = '';
+      });
+
+      passwordForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var entered = passwordInput.value.trim();
+        if (hashPassword(entered) === PASSWORD_HASH) {
+          passwordError.hidden = true;
+          passwordInput.removeAttribute('aria-invalid');
+          passwordForm.hidden = true;
+          editForm.hidden = false;
+          editError.hidden = true;
+          prepareSyncFields();
+          fillEditDates();
+          editDate.focus();
+        } else {
+          passwordError.textContent = 'Неверный пароль. Попробуй ещё раз.';
+          passwordError.hidden = false;
+          passwordInput.setAttribute('aria-invalid', 'true');
+          passwordInput.select();
+        }
+      });
+
+      editDate.addEventListener('change', function () {
+        fillEditAssignments(parseDateUTC(editDate.value));
+      });
+
+      editForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var dateISO = editDate.value;
+        var dutyPairIndexes = {};
+        var usedPairs = {};
+        var duplicate = false;
+        CONFIG.duties.forEach(function (duty) {
+          var select = document.getElementById('edit-' + duty.id);
+          var pairIndex = Number(select.value);
+          if (usedPairs[pairIndex]) duplicate = true;
+          usedPairs[pairIndex] = true;
+          dutyPairIndexes[duty.id] = pairIndex;
+        });
+        if (duplicate) {
+          editError.textContent = 'Каждая пара может быть только на одном дежурстве — выбери разные пары для трёх дел.';
+          editError.hidden = false;
+          return;
+        }
+        var dutiesByPair = CONFIG.pairs.map(function (pair, pairIndex) {
+          for (var i = 0; i < CONFIG.duties.length; i++) {
+            if (dutyPairIndexes[CONFIG.duties[i].id] === pairIndex) return CONFIG.duties[i].id;
+          }
+          return CONFIG.duties[pairIndex].id;
+        });
+        var target = detectPagesTarget();
+        if (target) {
+          var token = tokenInput.value.trim();
+          if (!token) {
+            editError.textContent = 'Введи токен GitHub, чтобы сохранить расписание для всех.';
+            editError.hidden = false;
+            syncBox.open = true;
+            tokenInput.focus();
+            return;
+          }
+          editError.hidden = true;
+          setSaving(true);
+          syncSaveEdit(token, target, dateISO, dutiesByPair).then(function (nextEdits) {
+            storeToken(token);
+            userEdits = nextEdits;
+            cacheEdits(nextEdits);
+            setSaving(false);
+            renderSchedule();
+            closeEditDialog();
+            showToast('Сохранено на GitHub — у всех появится через 1–3 минуты');
+          }).catch(function (error) {
+            setSaving(false);
+            editError.textContent = syncErrorMessage(error);
+            editError.hidden = false;
+          });
+          return;
+        }
+        var nextEdits = userEdits.filter(function (edit) {
+          return edit.date !== dateISO;
+        });
+        nextEdits.push({ date: dateISO, duties: dutiesByPair });
+        nextEdits = sortEdits(nextEdits);
+        var persisted = saveEdits(nextEdits);
+        renderSchedule();
+        closeEditDialog();
+        showToast(persisted ? 'Расписание обновлено' : 'Правки применены до перезагрузки страницы');
+      });
+
+      editReset.addEventListener('click', function () {
+        if (!userEdits.length) return;
+        var target = detectPagesTarget();
+        if (target) {
+          var token = tokenInput.value.trim() || getStoredToken();
+          if (!token) {
+            editError.textContent = 'Для сброса общих правок нужен токен GitHub.';
+            editError.hidden = false;
+            syncBox.open = true;
+            tokenInput.focus();
+            return;
+          }
+          if (typeof window.confirm === 'function' && !window.confirm('Сбросить все внесённые правки для всех?')) return;
+          editError.hidden = true;
+          setSaving(true);
+          syncResetEdits(token, target).then(function () {
+            storeToken(token);
+            userEdits = [];
+            cacheEdits([]);
+            setSaving(false);
+            renderSchedule();
+            closeEditDialog();
+            showToast('Правки сброшены');
+          }).catch(function (error) {
+            setSaving(false);
+            editError.textContent = syncErrorMessage(error);
+            editError.hidden = false;
+          });
+          return;
+        }
+        if (typeof window.confirm === 'function' && !window.confirm('Сбросить все внесённые правки?')) return;
+        userEdits = [];
+        try {
+          localStorage.removeItem(EDITS_KEY);
+        } catch (error) {}
+        renderSchedule();
+        closeEditDialog();
+        showToast('Правки сброшены');
+      });
+
+      renderSchedule();
+      loadSharedSchedule();
 
       var root = document.documentElement;
       var toggle = document.getElementById('theme-toggle');

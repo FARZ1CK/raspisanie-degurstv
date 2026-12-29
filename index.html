@@ -791,64 +791,8 @@
       line-height: 1.35;
     }
 
-    .sync-box {
-      margin: 4px 0 14px;
-      padding: 12px 13px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--surface-soft);
-    }
-
-    .sync-box summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      color: var(--ink);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .sync-box summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .sync-box summary::after {
-      content: "+";
-      color: var(--muted);
-      font-size: 1rem;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .sync-box[open] summary::after {
-      content: "−";
-    }
-
-    .sync-box__text {
-      margin: 10px 0 12px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
-
-    .sync-box__text code {
-      padding: 1px 5px;
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-    }
-
-    .sync-box__field {
-      margin-bottom: 8px;
-    }
-
     .form-hint {
-      margin: 0;
+      margin: 0 0 12px;
       color: var(--muted);
       font-size: 0.78rem;
       line-height: 1.4;
@@ -1237,15 +1181,7 @@
             <select class="field__input" id="edit-sweep"></select>
           </label>
         </div>
-        <details class="sync-box" id="sync-box" hidden>
-          <summary>Сохранение для всех устройств</summary>
-          <p class="sync-box__text">Чтобы правки увидели все посетители, сайт запишет их в файл <code>schedule.json</code> в твоём GitHub-репозитории. Нужен токен с доступом к этому репозиторию — он останется только в этом браузере.</p>
-          <label class="field sync-box__field" for="edit-token">
-            <span class="field__label">Токен GitHub</span>
-            <input class="field__input" id="edit-token" name="token" type="password" autocomplete="off" spellcheck="false">
-          </label>
-          <p class="form-hint" id="sync-hint"></p>
-        </details>
+        <p class="form-hint" id="sync-hint"></p>
         <p class="form-error" id="edit-error" role="alert" hidden></p>
         <div class="modal__actions">
           <button class="button button--primary" id="edit-save" type="submit">Сохранить</button>
@@ -1272,9 +1208,9 @@
         upcomingWeeks: 4
       };
 
-      var PASSWORD_HASH = 'c1cf735a';
+      var PASSWORD_HASH = '80853375';
       var EDITS_KEY = 'duty-edits-v1';
-      var GH_TOKEN_KEY = 'duty-gh-token';
+      var SYNC_WORKER_URL = 'https://soft-morning-4699.discrord584.workers.dev';
 
       var ICONS = {
         water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c3.1 3.9 5.4 6.7 5.4 9.8a5.4 5.4 0 0 1-10.8 0c0-3.1 2.3-5.9 5.4-9.8Z"/><path d="M9.2 14.1c.4 1.1 1.3 1.8 2.5 1.9"/></svg>',
@@ -1372,21 +1308,6 @@
         return cacheEdits(next);
       }
 
-      function getStoredToken() {
-        try {
-          return localStorage.getItem(GH_TOKEN_KEY) || '';
-        } catch (error) {
-          return '';
-        }
-      }
-
-      function storeToken(token) {
-        try {
-          if (token) localStorage.setItem(GH_TOKEN_KEY, token);
-          else localStorage.removeItem(GH_TOKEN_KEY);
-        } catch (error) {}
-      }
-
       function detectPagesTarget() {
         var host = window.location.hostname;
         if (!/\.github\.io$/i.test(host)) return null;
@@ -1402,9 +1323,22 @@
         });
       }
 
+      function syncConfigured() {
+        return /^https?:\/\//i.test(SYNC_WORKER_URL || '');
+      }
+
+      function workerEndpoint(path) {
+        return String(SYNC_WORKER_URL || '').replace(/\/+$/, '') + path;
+      }
+
       function loadSharedSchedule() {
-        if (!detectPagesTarget()) return;
-        fetch('./schedule.json?ts=' + Date.now(), { cache: 'no-store' })
+        var target = detectPagesTarget();
+        if (!syncConfigured() || !target) return;
+        var url = workerEndpoint('/schedule') +
+          '?owner=' + encodeURIComponent(target.owner) +
+          '&repo=' + encodeURIComponent(target.repo) +
+          '&ts=' + Date.now();
+        fetch(url)
           .then(function (response) {
             if (!response.ok) throw new Error('no shared schedule');
             return response.json();
@@ -1419,27 +1353,17 @@
           .catch(function () {});
       }
 
-      function githubHeaders(token, hasBody) {
-        var headers = {
-          'Accept': 'application/vnd.github+json',
-          'Authorization': 'Bearer ' + token,
-          'X-GitHub-Api-Version': '2022-11-28'
-        };
-        if (hasBody) headers['Content-Type'] = 'application/json';
-        return headers;
-      }
-
-      function githubRequest(url, token, options) {
+      function workerRequest(path, options) {
         var opts = options || {};
-        opts.headers = githubHeaders(token, !!opts.body);
-        return fetch(url, opts).then(function (response) {
+        opts.headers = { 'Content-Type': 'application/json' };
+        return fetch(workerEndpoint(path), opts).then(function (response) {
           return response.text().then(function (text) {
             var data = null;
             try {
               data = text ? JSON.parse(text) : null;
             } catch (error) {}
             if (!response.ok) {
-              var error = new Error((data && data.message) || ('GitHub ответил ошибкой ' + response.status));
+              var error = new Error((data && data.error) || ('Сервис ответил ошибкой ' + response.status));
               error.status = response.status;
               throw error;
             }
@@ -1448,113 +1372,40 @@
         });
       }
 
-      function repoApiBase(target) {
-        return 'https://api.github.com/repos/' + encodeURIComponent(target.owner) + '/' + encodeURIComponent(target.repo);
-      }
-
-      function resolveSyncMeta(token, target) {
-        return githubRequest(repoApiBase(target) + '/pages', token).then(function (pages) {
-          var source = pages && pages.source ? pages.source : null;
-          if (source && source.branch) {
-            var sourcePath = source.path || '/';
-            var filePath = sourcePath === '/' ? 'schedule.json' : sourcePath.replace(/^\/+|\/+$/g, '') + '/schedule.json';
-            return { branch: source.branch, path: filePath };
-          }
-          return { branch: 'main', path: 'schedule.json' };
-        }).catch(function () {
-          return githubRequest(repoApiBase(target), token).then(function (repo) {
-            return { branch: (repo && repo.default_branch) || 'main', path: 'schedule.json' };
-          }).catch(function () {
-            return { branch: 'main', path: 'schedule.json' };
-          });
+      function syncSaveEdit(password, target, dateISO, duties) {
+        return workerRequest('/save', {
+          method: 'POST',
+          body: JSON.stringify({
+            password: password,
+            owner: target.owner,
+            repo: target.repo,
+            date: dateISO,
+            duties: duties
+          })
+        }).then(function (data) {
+          return sanitizeEdits(data && data.edits);
         });
       }
 
-      function contentsUrl(target, meta) {
-        var encodedPath = meta.path.split('/').map(encodeURIComponent).join('/');
-        return repoApiBase(target) + '/contents/' + encodedPath;
-      }
-
-      function decodeBase64Utf8(value) {
-        var binary = atob(String(value).replace(/\s/g, ''));
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return new TextDecoder('utf-8').decode(bytes);
-      }
-
-      function encodeBase64Utf8(value) {
-        var bytes = new TextEncoder().encode(value);
-        var binary = '';
-        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary);
-      }
-
-      function fetchRemoteSchedule(token, target, meta) {
-        var url = contentsUrl(target, meta) + '?ref=' + encodeURIComponent(meta.branch);
-        return githubRequest(url, token).then(function (file) {
-          var parsed = null;
-          if (file && typeof file.content === 'string' && file.content) {
-            try {
-              parsed = JSON.parse(decodeBase64Utf8(file.content));
-            } catch (error) {}
-          }
-          return {
-            sha: file && file.sha ? file.sha : null,
-            edits: sanitizeEdits(parsed && parsed.edits)
-          };
-        }).catch(function (error) {
-          if (error && error.status === 404) return { sha: null, edits: [] };
-          throw error;
-        });
-      }
-
-      function putRemoteSchedule(token, target, meta, sha, edits) {
-        var payload = {
-          message: 'Обновить расписание дежурств',
-          content: encodeBase64Utf8(JSON.stringify({ edits: edits }, null, 2) + '\n'),
-          branch: meta.branch
-        };
-        if (sha) payload.sha = sha;
-        return githubRequest(contentsUrl(target, meta), token, {
-          method: 'PUT',
-          body: JSON.stringify(payload)
-        });
-      }
-
-      function syncSaveEdit(token, target, dateISO, duties) {
-        return resolveSyncMeta(token, target).then(function (meta) {
-          return fetchRemoteSchedule(token, target, meta).then(function (remote) {
-            var next = remote.edits.filter(function (edit) {
-              return edit.date !== dateISO;
-            });
-            next.push({ date: dateISO, duties: duties });
-            next = sortEdits(next);
-            return putRemoteSchedule(token, target, meta, remote.sha, next).then(function () {
-              return next;
-            });
-          });
-        });
-      }
-
-      function syncResetEdits(token, target) {
-        return resolveSyncMeta(token, target).then(function (meta) {
-          return fetchRemoteSchedule(token, target, meta).then(function (remote) {
-            if (!remote.sha) return [];
-            return putRemoteSchedule(token, target, meta, remote.sha, []).then(function () {
-              return [];
-            });
-          });
+      function syncResetEdits(password, target) {
+        return workerRequest('/reset', {
+          method: 'POST',
+          body: JSON.stringify({
+            password: password,
+            owner: target.owner,
+            repo: target.repo
+          })
+        }).then(function (data) {
+          return sanitizeEdits(data && data.edits);
         });
       }
 
       function syncErrorMessage(error) {
-        if (error && (error.status === 401 || error.status === 403)) {
-          return 'GitHub не принял токен или у токена нет прав на запись. Проверь, что у него есть доступ Contents: Read and write к этому репозиторию.';
+        if (!error || !error.status) {
+          return 'Не удалось связаться с сервером синхронизации. Проверь интернет и адрес Worker.';
         }
-        if (error && error.status === 404) {
-          return 'Не получилось найти репозиторий или файл на GitHub. Проверь, что сайт открыт на GitHub Pages.';
-        }
-        return 'Не удалось сохранить на GitHub: ' + (error && error.message ? error.message : 'попробуй ещё раз.');
+        if (error.status === 401) return 'Неверный пароль.';
+        return error.message || 'Не удалось сохранить расписание.';
       }
 
       function anchorsList() {
@@ -1711,8 +1562,6 @@
       var editError = document.getElementById('edit-error');
       var editCancel = document.getElementById('edit-cancel');
       var editReset = document.getElementById('edit-reset');
-      var syncBox = document.getElementById('sync-box');
-      var tokenInput = document.getElementById('edit-token');
       var syncHint = document.getElementById('sync-hint');
       var editSave = document.getElementById('edit-save');
 
@@ -1722,12 +1571,13 @@
 
       function prepareSyncFields() {
         var target = detectPagesTarget();
-        syncBox.hidden = !target;
-        if (!target) return;
-        var token = getStoredToken();
-        tokenInput.value = token;
-        syncHint.textContent = 'Репозиторий: ' + target.owner + '/' + target.repo + '. Токен хранится только в этом браузере.';
-        syncBox.open = !token;
+        if (syncConfigured() && target) {
+          syncHint.textContent = 'Изменения сохраняются для всех посетителей.';
+        } else if (syncConfigured()) {
+          syncHint.textContent = 'Общее сохранение работает только на сайте GitHub Pages.';
+        } else {
+          syncHint.textContent = 'Общая синхронизация не настроена — правки сохранятся только в этом браузере.';
+        }
       }
 
       function setSaving(isSaving) {
@@ -1854,25 +1704,17 @@
           return CONFIG.duties[pairIndex].id;
         });
         var target = detectPagesTarget();
-        if (target) {
-          var token = tokenInput.value.trim();
-          if (!token) {
-            editError.textContent = 'Введи токен GitHub, чтобы сохранить расписание для всех.';
-            editError.hidden = false;
-            syncBox.open = true;
-            tokenInput.focus();
-            return;
-          }
+        if (syncConfigured() && target) {
+          var password = passwordInput.value.trim();
           editError.hidden = true;
           setSaving(true);
-          syncSaveEdit(token, target, dateISO, dutiesByPair).then(function (nextEdits) {
-            storeToken(token);
+          syncSaveEdit(password, target, dateISO, dutiesByPair).then(function (nextEdits) {
             userEdits = nextEdits;
             cacheEdits(nextEdits);
             setSaving(false);
             renderSchedule();
             closeEditDialog();
-            showToast('Сохранено на GitHub — у всех появится через 1–3 минуты');
+            showToast('Расписание обновлено для всех');
           }).catch(function (error) {
             setSaving(false);
             editError.textContent = syncErrorMessage(error);
@@ -1894,20 +1736,12 @@
       editReset.addEventListener('click', function () {
         if (!userEdits.length) return;
         var target = detectPagesTarget();
-        if (target) {
-          var token = tokenInput.value.trim() || getStoredToken();
-          if (!token) {
-            editError.textContent = 'Для сброса общих правок нужен токен GitHub.';
-            editError.hidden = false;
-            syncBox.open = true;
-            tokenInput.focus();
-            return;
-          }
+        if (syncConfigured() && target) {
           if (typeof window.confirm === 'function' && !window.confirm('Сбросить все внесённые правки для всех?')) return;
+          var password = passwordInput.value.trim();
           editError.hidden = true;
           setSaving(true);
-          syncResetEdits(token, target).then(function () {
-            storeToken(token);
+          syncResetEdits(password, target).then(function () {
             userEdits = [];
             cacheEdits([]);
             setSaving(false);
